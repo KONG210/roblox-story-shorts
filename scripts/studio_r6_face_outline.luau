@@ -15,8 +15,8 @@ local function addOutline(model, color)
 	local hl = Instance.new("Highlight")
 	hl.Name = "CartoonOutline"
 	hl.FillTransparency = 1
-	hl.OutlineColor = color or Color3.fromRGB(16, 16, 22)
-	hl.OutlineTransparency = 0.08
+	hl.OutlineColor = color or Color3.fromRGB(48, 36, 60)
+	hl.OutlineTransparency = 0.72
 	hl.DepthMode = Enum.HighlightDepthMode.Occluded
 	hl.Enabled = false -- Director enables only active zone (<= 8 highlights per frame)
 	hl.Parent = model
@@ -63,7 +63,8 @@ local function buildVectorFace(char, lightBrow)
 	sg.Face = Enum.NormalId.Front
 	sg.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
 	sg.CanvasSize = Vector2.new(256, 256)
-	sg.LightInfluence = 0.2
+	sg.LightInfluence = 0.85
+	sg.Brightness = 0.92
 
 	local browColor = lightBrow and Color3.fromRGB(235, 238, 245) or Color3.fromRGB(22, 22, 28)
 	mkUI(sg, "CheekL", UDim2.fromScale(0.23, 0.61), UDim2.fromScale(0.16, 0.075), Color3.fromRGB(224, 150, 128), 0, 0.5, true)
@@ -85,7 +86,7 @@ for _, zone in ipairs(world:GetChildren()) do
 	for _, m in ipairs(zone:GetChildren()) do
 		if m:IsA("Model") then
 			if m:FindFirstChildOfClass("Humanoid") and m:FindFirstChild("Head") then
-				addOutline(m, Color3.fromRGB(14, 14, 20))
+				addOutline(m, Color3.fromRGB(48, 36, 60))
 				local isElder = string.find(m.Name, "Elder") ~= nil
 				buildVectorFace(m, isElder)
 				r6Count += 1

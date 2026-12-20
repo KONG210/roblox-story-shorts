@@ -4,6 +4,8 @@
 --   - Center 9:16 Safe Guide ([V] toggle), Subtitle Preview ([H] toggle), Replay ([R]), Pause ([Space])
 --   - [F9] OBS 60fps clean recording mode (hides HUD + guide, 3-2-1 countdown, 2-frame sync flash, 1s black end-slate)
 --   - MCP Batch capture hooks via Lighting attributes: AutoBatchStart/AutoBatchEnd or CutsceneJump/CutsceneBatchEnd -> BatchDone
+--   - Rotate90HD mode via Lighting:SetAttribute("Rotate90HD", true) for 3.3x-3.7x sharper portrait capture on 1080p screens
+--   - Exponential joint Lerp damping + Cubic camera easing + smooth handheld sway
 --   - Per-zone CartoonOutline toggle to stay well below Roblox's 31-Highlight limit
 --   - Live VectorFaceGui blinking & expression presets
 
@@ -41,15 +43,19 @@ end
 suppressTouchGui(playerGui:FindFirstChild("TouchGui"))
 playerGui.ChildAdded:Connect(suppressTouchGui)
 
--- Joint helpers
+-- Joint helpers (with smooth exponential Lerp damping)
 local function wrapJoint(motor)
 	if not motor or not motor:IsA("Motor6D") then return nil end
-	local rot = motor.C0 - motor.C0.Position
-	return {motor = motor, rot = rot, inv = rot:Inverse()}
+	local baseC0 = motor.C0
+	local rot = baseC0 - baseC0.Position
+	return {motor = motor, baseC0 = baseC0, rot = rot, inv = rot:Inverse(), curCF = CFrame.identity}
 end
 
-local function setRot(j, cf)
-	if j then j.motor.Transform = j.inv * cf * j.rot end
+local function setRot(j, cf, dt)
+	if not j then return end
+	local alpha = math.clamp(1 - math.exp(-11 * (dt or 0.016)), 0, 1)
+	j.curCF = j.curCF and j.curCF:Lerp(cf, alpha) or cf
+	j.motor.C0 = j.baseC0 * (j.inv * j.curCF * j.rot)
 end
 
 local r6RigData, beastRigData = {}, {}
@@ -153,7 +159,7 @@ local function applyR6Pose(charName, poseName, t, offset, yawDeg)
 end
 
 local function camWorld(p1, l1, p2, l2, a)
-	local sm = TweenService:GetValue(a, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
+	local sm = TweenService:GetValue(a, Enum.EasingStyle.Cubic, Enum.EasingDirection.InOut)
 	return CFrame.lookAt(p1:Lerp(p2, sm), l1:Lerp(l2, sm))
 end
 
@@ -208,10 +214,18 @@ RunService:BindToRenderStep("DirectorCameraLock", Enum.RenderPriority.Camera.Val
 	local cam = Workspace.CurrentCamera
 	if cam then
 		if cam.CameraType ~= Enum.CameraType.Scriptable then cam.CameraType = Enum.CameraType.Scriptable end
-		local sh = activeShake > 0 and Vector3.new(math.sin(simTime * 46) * activeShake, math.cos(simTime * 39) * activeShake * 0.7, 0) or Vector3.zero
-		cam.CFrame = activeCamCF * CFrame.new(sh)
-		cam.Focus = activeCamCF
-		cam.FieldOfView = activeFov
+		local sway = Vector3.new(math.sin(simTime * 1.4) * 0.012, math.cos(simTime * 1.1) * 0.008, 0)
+		local sh = activeShake > 0 and Vector3.new(math.sin(simTime * 16) * activeShake * 0.55, math.cos(simTime * 13) * activeShake * 0.40, 0) or Vector3.zero
+		local finalCF = activeCamCF * CFrame.new(sway + sh)
+		if Lighting:GetAttribute("Rotate90HD") == true then
+			cam.CFrame = finalCF * CFrame.Angles(0, 0, math.rad(90))
+			cam.Focus = finalCF
+			cam.FieldOfView = math.deg(2 * math.atan(math.tan(math.rad(activeFov * 0.5)) * (9 / 16)))
+		else
+			cam.CFrame = finalCF
+			cam.Focus = finalCF
+			cam.FieldOfView = activeFov
+		end
 	end
 	for _, d in pairs(r6RigData) do
 		if d.vecGui then

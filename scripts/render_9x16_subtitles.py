@@ -154,7 +154,9 @@ def main() -> None:
     shots = plan["shots"]
     assert len(windows) == len(shots), f"Segment shot count ({len(windows)}) != plan shots ({len(shots)})"
 
-    sr, fps, W, H, sub_y0 = 44100, 30, 1080, 1920, 1365
+    sr, W, H, sub_y0 = 44100, 1080, 1920, 1365
+    fps = int(plan.get("fps", 60))
+    rotate90 = bool(plan.get("rotate90", False))
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.manifest_out.parent.mkdir(parents=True, exist_ok=True)
 
@@ -184,25 +186,29 @@ def main() -> None:
 
             src_mp4, t_in, t_out, is_30 = windows[idx]
             src_dur = max(0.2, t_out - t_in)
-            if is_30:
-                speed_factor, interp = exact_dur / src_dur, f"fps={fps}"
+            speed_factor = exact_dur / src_dur
+            if fps > 30:
+                interp = f"framerate=fps={fps}:interp_start=0:interp_end=255:scene=8.2"
+            elif is_30:
+                interp = f"fps={fps}"
             else:
                 speed_factor = (exact_dur + 0.28) / src_dur
                 interp = f"minterpolate=fps={fps}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1:scd=none"
 
+            rot_prefix = "transpose=2," if rotate90 else ""
             vf = (
-                f"scale=iw*max(1\\,{W}/iw):ih*max(1\\,{H}/ih):flags=lanczos,"
-                f"crop=min(iw\\,round(ih*9/16)):ih:(iw-min(iw\\,round(ih*9/16)))/2:0,"
-                f"scale={W}:{H}:flags=lanczos,"
+                f"{rot_prefix}"
+                f"crop=min(iw\\,round(ih*9/16)):min(ih\\,round(iw*16/9)):(iw-min(iw\\,round(ih*9/16)))/2:(ih-min(ih\\,round(iw*16/9)))/2,"
                 f"setpts={speed_factor:.6f}*(PTS-STARTPTS),{interp},"
-                f"unsharp=5:5:0.42:5:5:0.0,eq=contrast=1.03:saturation=1.06,"
+                f"scale={W}:{H}:flags=lanczos,setsar=1,"
+                f"unsharp=3:3:0.32:3:3:0.0,eq=contrast=1.02:saturation=1.04,"
                 f"tpad=stop_mode=clone:stop_duration=0.4"
             )
             cmd = [
                 FFMPEG, "-hide_banner", "-loglevel", "error", "-y",
                 "-ss", f"{t_in:.3f}", "-to", f"{t_out:.3f}", "-i", str(src_mp4),
                 "-an", "-vf", vf, "-frames:v", str(n_frames),
-                "-c:v", "libx264", "-preset", "medium", "-crf", "15", "-pix_fmt", "yuv420p",
+                "-c:v", "libx264", "-preset", "fast", "-crf", "16", "-pix_fmt", "yuv420p",
                 str(seg_files[idx]),
             ]
             c_counts = chunk_frame_counts(shot["chunks"], min(n_frames - 2, round(audio_dur * fps)), n_frames)
@@ -232,7 +238,7 @@ def main() -> None:
             FFMPEG, "-hide_banner", "-loglevel", "error", "-y",
             "-f", "rawvideo", "-vcodec", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(fps), "-i", "-",
             "-i", str(wav_path), "-map", "0:v", "-map", "1:a",
-            "-c:v", "libx264", "-preset", "medium", "-crf", "15", "-pix_fmt", "yuv420p",
+            "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-pix_fmt", "yuv420p",
             "-c:a", "aac", "-b:a", "192k", "-ar", str(sr), "-movflags", "+faststart", str(args.out),
         ], stdin=subprocess.PIPE)
 
@@ -246,8 +252,8 @@ def main() -> None:
                     break
                 last_raw = rf
                 fr = np.frombuffer(rf, dtype=np.uint8).reshape((H, W, 3)).astype(np.float32)
-                if flash_imp and rc < 2:
-                    af = 0.55 if rc == 0 else 0.25
+                if flash_imp and rc < 4:
+                    af = (0.42, 0.28, 0.16, 0.07)[rc]
                     fr = fr * (1.0 - af) + 255.0 * af
                 ov = seg_ov[rc]
                 sa = ov[:, :, 3:4] / 255.0
