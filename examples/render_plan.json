@@ -1,0 +1,50 @@
+{
+  "fps": 30,
+  "motion": "sample",
+  "rotate90": true,
+  "caption_y": 1320,
+  "segments": [
+    {
+      "mp4": "take.mp4",
+      "pts_json": "pts.json",
+      "shot_durations": [
+        2.4
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "stem": "line01",
+      "min_dur": 2.4,
+      "audio_offset_s": 0.2,
+      "chunks": [
+        [
+          [
+            "ดู",
+            "W"
+          ],
+          [
+            "ชื่อ",
+            "G"
+          ]
+        ],
+        [
+          [
+            "ก่อน",
+            "W"
+          ]
+        ]
+      ],
+      "chunk_times_s": [
+        [
+          0,
+          0.55
+        ],
+        [
+          0.62,
+          1.05
+        ]
+      ]
+    }
+  ]
+}

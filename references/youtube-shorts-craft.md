@@ -1,15 +1,22 @@
-# Viral Roblox Shorts Craft (Reference Distillation)
+# Story direction
 
-Synthesized visual & structural patterns observed from high-performing Roblox Shorts and serialized story case studies (`100K–140K+` views and `12M–13M` viral benchmarks).
+## Pick an opening
+Write three one-line alternatives for the same promise. Show the first image, the question it raises and where the answer lands. Score each 0–2 for muted clarity, personal stakes and an honest payoff. Break ties by choosing the simplest shot to stage. Treat scores as editorial judgment.
 
----
+| Opening | First image | What must be resolved? |
+| --- | --- | --- |
+| Evidence | A zero circled on a paper bearing the wrong name | Who owns the paper? |
+| Confrontation | A friend blocks the teacher from posting a grade | Why interfere? |
+| Consequence | A student returns a tutoring medal in the rain | What did winning cost? |
 
-## 1. Retention & Hook Structure
-- **First-Frame Hook Rule:** Open Frame `0` on a high-curiosity visual—an expressive face, immediate confrontation, or a flash-forward secret prop reveal—never an empty aerial establishing pan on `0:00`.
-- **Story Depth & Runtime:** Short `45–55s` skits work for quick gags, while serialized romance/drama Shorts perform far stronger at **`1:30–2:35` (`20–30` shots, 5 acts)** with a mid-story twist, an emotional turning point, and an explicit EP.2 comment CTA (`"Comment 'Part 2'!"`).
-- **Show Stakes Visually (Muted-Viewer Test):** Place readable scoreboards, exam papers, secret notebook pages, or glowing halos directly in-frame so someone watching without sound grasps the conflict in 1 second.
+The first second is a useful test, drawn from [YouTube’s interview with Jenny Hoyos](https://blog.youtube/creator-and-artist-stories/youtube-shorts-deep-dive/). It is no guarantee of reach.
 
-## 2. Camera & Motion Smoothness
+## Build the scene
+For each beat write desire → obstacle → choice → visible consequence. Cut repeated exposition. A gag can end on the reaction. A standalone drama should resolve the central question. A series can leave a new question open after resolving the current promise. Avoid automatic requests for part two.
+
+For Thai dialogue, read lines aloud in character. Keep pronouns consistent with the relationship. Break on phrases such as “ดูชื่อก่อน” / “นั่นมันกระดาษของเรา”. Let an insert reveal a name before anyone explains it. Check that a muted viewer can identify who lost what and why the final choice matters.
+
+## Camera & Motion Smoothness
 - **"One Set, Seven Angles":** Build 2–3 richly dressed zones and shoot varied angles across them (over-the-shoulder two-shots, tight reaction closeups, diegetic prop inserts, dynamic tracking runs, elevated sunset wides).
 - **Silky 60fps Feel:** Combine exponential joint Lerp damping, Cubic InOut camera glides, gentle handheld breathing sway, and `60 fps` smooth frame-blended rendering so every pan and character gesture feels fluid rather than stiff or choppy.
 - **Foreground Anchors:** Framing the left or right edge of `9:16` with a doorway, desk edge, locker, railing, or sakura branch creates instant cinematic depth.

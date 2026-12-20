@@ -26,15 +26,17 @@ Build high-retention `1080x1920` (`9:16`, `60 fps`) animated storytelling Shorts
 
 ---
 
-## 6-Phase Production Workflow
+## v3 production workflow
 
-### Phase 1: Storyboard & Viral Pacing
-1. Structure `16–30` shots (`2.5–8.5s` each, `50s–2:35` total) around a strong 3-to-5 act emotional arc (Flash-Forward Hook -> Conflict & Stakes -> Climax/Twist -> Payoff + EP.2 Cliffhanger).
-2. **First-frame hook rule:** Shot 1 Frame 0 must immediately open on an expressive face, confrontation, or intriguing prop reveal—never an empty wide landscape.
-3. **Diegetic clarity:** Include `2–3` in-world readable props or floating status badges (`SurfaceGui` notebooks, scoreboards, scrolls, power halos) so muted viewers immediately grasp stakes.
-4. Keep voice scripts punchy and broken into `1–3` word popup caption chunks per shot.
+For a partial task, run only the relevant steps. Writing, analytics and planning need no Studio session. Keep project records outside the installed skill.
 
-### Phase 2: World Building & Anime Lighting (Zero Overexposure / Zero Mud)
+### Phase 1 — Story and continuity
+Read the latest episode record before writing a sequel. Follow [story direction](references/youtube-shorts-craft.md) to compare three distinct openings, select one, and map each beat to a visible change. Respect a supplied opening or locked script. Choose runtime from the story and user brief. Record the ending as standalone or serial. Copy [the episode template](templates/episode.json) into the project and replace the sample data.
+
+### Phase 2 — Voice and timing lock
+Use supplied voice clips or generate per-shot MP3s with [batch TTS](scripts/elevenlabs_batch_tts.py) when requested. Check names, Thai tone and pauses by listening. Measure the finished line, including any preprocessing. Set the director duration to the maximum of the minimum shot length (default 1.8 s), 18 frames, and voice delay + audio length + trailing beat (default 0.14 s). Use the same order and durations in the capture plan. For silent beats use a silent MP3 of the intended length and empty chunks. Prepare mouth tracks now using [performance notes](references/direction.md).
+
+### Phase 3: World Building & Anime Lighting (Zero Overexposure / Zero Mud)
 Read [references/house-style.md](./references/house-style.md) and [references/youtube-shorts-craft.md](./references/youtube-shorts-craft.md) before writing world Luau:
 1. **Separate zones cleanly:** Space distinct story locations `600–800+` studs apart (`FogEnd = 165–280`) and swap `SkyPresets` per zone so distant zones never photobomb the horizon.
 2. **Enclose every `9:16` sightline in 3 layers:** Foreground arch/pillars (`Foreground`) -> action stage (`Midground`) -> walls, trees, buildings, or low-poly distant skyline (`Background`). Never leave exposed flat baseplate edges.
@@ -44,7 +46,7 @@ Read [references/house-style.md](./references/house-style.md) and [references/yo
    - **Balanced Shadows:** Use `Ambient` / `OutdoorAmbient` in `RGB(58–86)` with `ExposureCompensation = -0.10` to `-0.15` and `Bloom.Threshold = 1.65` (`Intensity = 0.08`) so skin tones never clip to pure white while dark outfits remain 100% readable.
    - **Night / Rainy scenes:** Add localized warm street/lamp pools (`0.45–0.95`) and set rain `ParticleEmitter.Orientation = Enum.ParticleOrientation.VelocityParallel` so streaks always fall vertically in 3D world space (even in `Rotate90HD` mode).
 
-### Phase 3: R6 Cel Characters, Articulated Beasts & Multi-Layer VFX
+### Character setup — R6 Cel Characters, Articulated Beasts & Multi-Layer VFX
 1. Run [scripts/studio_r6_face_outline.luau](./scripts/studio_r6_face_outline.luau) to attach:
    - `CartoonOutline` (`Highlight`, `FillTransparency = 1`, soft anime rim `OutlineColor = Color3.fromRGB(48, 36, 60)`, `OutlineTransparency = 0.72`, `Enabled = false` by default so the director enables `<= 8` outlines per active zone and stays under Roblox's 31-`Highlight` engine limit).
    - `FacePlate` (`1.06 x 0.96 x 0.03` welded at `head.CFrame * CFrame.new(0, 0.02, -0.615)`) + `VectorFaceGui` (`256x256` crisp animated eyes, brows, blush, sweat/tears, automatic `3.2s` blinks). **Critical:** Set `VectorFaceGui.LightInfluence = 0.85, Brightness = 0.92` so faces receive natural scene shading instead of glowing pure white!
@@ -52,7 +54,10 @@ Read [references/house-style.md](./references/house-style.md) and [references/yo
 3. Use [scripts/blocky_beast_rig_template.luau](./scripts/blocky_beast_rig_template.luau) for `17-Motor6D` blocky quadrupeds driven by `Transform` poses (`idle`, `roar`, `crouchSnarl`, `clawSwipe`, `gallop`, `bow`).
 4. **Multi-layer VFX:** Combine expanding shockwave rings (`16+` segments), `Beam`/`Trail` slashes, `ParticleEmitter` sparks/rain/hearts, and `DepthOfFieldEffect` (`FarIntensity = 0.08–0.16`, `NearIntensity = 0`).
 
-### Phase 4: Smooth Camera Direction, 90° HD Capture & QC
+### Phase 4 — Direct and preview
+Plan lens position, screen direction and listener cues with [the shot guide](references/direction.md). Preview the opening, the strongest reaction and the final reveal at phone size, muted and with sound. Check camera clearance along the path, eyelines, facial legibility, subtitle space and prop continuity. Fix and repeat failed beats before final recording.
+
+### Capture — Smooth Camera Direction, 90° HD Capture & QC
 1. Install [scripts/cutscene_director_template.luau](./scripts/cutscene_director_template.luau) into `StarterPlayerScripts`.
 2. **Silky Smooth Motion:**
    - Drive R6 joints via **exponential Lerp damping** (`alpha = 1 - exp(-11 * dt)`) instead of snapping poses instantly.
@@ -66,14 +71,15 @@ Read [references/house-style.md](./references/house-style.md) and [references/yo
    - Reset `BatchDone = false` *before* setting `CutsceneJump`, wait `0.8s` before polling `BatchDone == true`, and check every batch MP4 immediately for zero white frames and exact span match.
    - Restore Studio panels (`Explorer`, `Properties`, `Output`) after capture finishes.
 
-### Phase 5: Multi-Character Voiceover & `9:16` 60fps Subtitle Render
-1. Generate normalized per-shot character audio using [scripts/elevenlabs_batch_tts.py](./scripts/elevenlabs_batch_tts.py) (`ELEVENLABS_API_KEY` env var required; keep `echo: false` for natural dialogue).
-2. Sync shot durations in the Cutscene Director to match `audio_duration + 0.14s` pause before final capture.
-3. Run [scripts/render_9x16_subtitles.py](./scripts/render_9x16_subtitles.py) with `"fps": 60` and `"rotate90": true` to rotate (`transpose=2`), center-crop before scaling (zero stretching on any aspect ratio!), smoothly frame-interpolate to **`60 fps`** (`framerate=fps=60:interp_start=0:interp_end=255:scene=8.2`), apply subtle sharpening (`unsharp=3:3:0.32`), flash 4-frame damped impacts on hit beats, and composite `1–3` word stroke-outlined pop-up captions.
+### Phase 5 — Edit and subtitle
+Run [preflight and render](references/editing.md). Match the capture rotation and supply time-coded phrases where available. Check Thai vowel and tone marks, pauses, UI overlap and face occlusion. Compare sample mode against interpolation on fast gestures. Use the cleaner version.
 
 ### Phase 6: 3-Act BGM Ducking, SFX & Mandatory Visual Verification
 1. Mix voiceover + voice-ducked multi-act BGM + timed SFX cues with [scripts/mix_bgm_sfx.py](./scripts/mix_bgm_sfx.py).
 2. **Always verify before delivering:**
-   - Probe streams (`1080x1920`, `60fps`, stereo AAC, `clips == 0`).
+   - Probe streams (`1080x1920`, requested frame rate, stereo AAC, `clips == 0`).
    - Run an automated brightness scan across **every shot** in the final MP4 confirming zero solid white (`mean > 245, std < 15`) and zero solid black (`mean < 8`) frames.
    - Extract and visually inspect `6–8` frames across all acts to verify lighting, text readability, and framing end-to-end.
+
+### Phase 7 — Handoff and learning
+Save the updated episode record with what each character actually knows, unresolved questions and the next opening state. Distinguish completed checks from skipped ones. When the creator supplies results, use [the review guide](references/review.md) and propose one controlled change for the next episode. Never fabricate analytics.

@@ -1,0 +1,45 @@
+{
+  "episode": "EP01",
+  "previous": null,
+  "ending": "standalone",
+  "cast": {
+    "May": {
+      "outfit": "school uniform",
+      "voice": "may",
+      "knows": [
+        "The paper is mine"
+      ]
+    },
+    "Win": {
+      "outfit": "school uniform",
+      "voice": "win",
+      "knows": []
+    }
+  },
+  "relationships": [
+    "May tutors Win"
+  ],
+  "location": "Classroom, afternoon",
+  "props": [
+    "Folded paper in May's hand"
+  ],
+  "opening": "A zero on a folded paper",
+  "shots": [
+    {
+      "stem": "line01",
+      "speaker": "May",
+      "line": "ดูชื่อก่อน",
+      "camera": "Insert on name",
+      "reaction": "Win lowers his eyes"
+    }
+  ],
+  "resolved": [
+    "Win sees May's name"
+  ],
+  "next_state": {
+    "Win": [
+      "May failed the test"
+    ]
+  },
+  "open_questions": []
+}

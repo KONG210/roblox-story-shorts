@@ -7,6 +7,9 @@ interpolation on low-FPS shots (while preserving native 30fps shots), composites
 """
 
 import argparse
+import math
+from fractions import Fraction
+import warnings
 import concurrent.futures
 import json
 import os
@@ -22,12 +25,33 @@ from PIL import Image, ImageDraw, ImageFont
 FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
 
 
+def timestamps(seg):
+    rows = json.loads(Path(seg["pts_json"]).read_text(encoding="utf-8"))
+    if not rows:
+        raise ValueError("Empty timestamp file")
+    if all("pts_time" in row for row in rows):
+        times = [float(row["pts_time"]) for row in rows]
+    else:
+        base = seg.get("time_base")
+        if base is None:
+            probe = subprocess.run(
+                ["ffprobe", "-v", "error", "-select_streams", "v:0",
+                 "-show_entries", "stream=time_base", "-of", "json", str(seg["mp4"])],
+                check=True, capture_output=True, text=True)
+            base = json.loads(probe.stdout)["streams"][0]["time_base"]
+        scale = Fraction(str(base))
+        times = [float(int(row["pts"]) * scale) for row in rows]
+    if not all(map(math.isfinite, times)) or any(b <= a for a, b in zip(times, times[1:])):
+        raise ValueError("Expected strictly increasing presentation times")
+    return [t - times[0] for t in times]
+
+
 def detect_segment_shot_windows(segments: list[dict]) -> list[tuple[Path, float, float, bool]]:
     """Return [(mp4_path, t_in, t_out, is_native_30fps), ...] from black-bracketed captures."""
     windows: list[tuple[Path, float, float, bool]] = []
     for seg in segments:
         mp4 = Path(seg["mp4"])
-        pts = [float(x["pts"]) / 90000.0 for x in json.loads(Path(seg["pts_json"]).read_text(encoding="utf-8"))]
+        pts = timestamps(seg)
         raw = subprocess.run(
             [FFMPEG, "-hide_banner", "-loglevel", "error", "-i", str(mp4), "-fps_mode", "passthrough",
              "-vf", "scale=89:132", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
@@ -44,7 +68,12 @@ def detect_segment_shot_windows(segments: list[dict]) -> list[tuple[Path, float,
                 runs.append((s0, i - 1))
         if in_seg:
             runs.append((s0, len(frames) - 1))
-        clean = [r for r in runs if (r[1] - r[0] + 1) > 25][-1]
+        if len(pts) != len(frames):
+            raise ValueError(f"{mp4}: timestamp/frame count mismatch ({len(pts)} vs {len(frames)})")
+        candidates = [r for r in runs if pts[r[1]] - pts[r[0]] >= 0.3]
+        if not candidates:
+            raise ValueError(f"{mp4}: no usable take, check the black slates and capture length")
+        clean = candidates[-1]
         t_start = pts[clean[0]] + 0.06
         t_end = pts[clean[1]] - 0.06
         span = max(0.3, t_end - t_start)
@@ -52,12 +81,18 @@ def detect_segment_shot_windows(segments: list[dict]) -> list[tuple[Path, float,
         is_native_30 = fps_approx >= 22.0
 
         durs = seg["shot_durations"]
+        if not durs or any(not math.isfinite(d) or d <= 0 for d in durs):
+            raise ValueError(f"{mp4}: expected positive shot durations")
         exp_sum = sum(durs)
+        if abs(span - exp_sum) > max(0.25, exp_sum * 0.05):
+            warnings.warn(f"{mp4}: captured {span:.2f}s, expected {exp_sum:.2f}s")
         acc = 0.0
         for j, d in enumerate(durs):
             w0 = t_start + (acc / exp_sum) * span + (0.04 if j > 0 else 0.0)
             acc += d
             w1 = t_start + (acc / exp_sum) * span - (0.04 if j + 1 < len(durs) else 0.0)
+            if w1 <= w0:
+                raise ValueError(f"{mp4}: shot {j+1} too short for trim")
             windows.append((mp4, w0, w1, is_native_30))
     return windows
 
@@ -131,12 +166,45 @@ def render_chunk_rgba(segs: list[list[str]], font_path: Path, palette: dict, wid
     return overlay
 
 
-def chunk_frame_counts(chunks: list, audio_frames: int, total_frames: int) -> list[int]:
-    weights = [max(3, sum(len(t.strip()) for t, _ in c)) for c in chunks]
-    wsum = sum(weights)
-    counts = [max(4, round(audio_frames * w / wsum)) for w in weights]
-    counts[-1] = max(4, counts[-1] + (total_frames - sum(counts)))
-    return counts
+def caption_ranges(shot, fps, audio_dur):
+    chunks = shot["chunks"]
+    offset = shot.get("audio_offset_s", 0)
+    times = shot.get("chunk_times_s")
+    if times is None and shot.get("alignment_json"):
+        alignment = json.loads(Path(shot["alignment_json"]).read_text(encoding="utf-8"))
+        chars = [(c, item["start"], item["end"]) for item in alignment["characters"]
+                 for c in item["text"] if not c.isspace()]
+        times, cursor = [], 0
+        for chunk in chunks:
+            phrase = "".join("".join(t for t, _ in chunk).split())
+            part = chars[cursor:cursor + len(phrase)]
+            if not phrase or phrase != "".join(c for c, _, _ in part):
+                raise ValueError("Caption text does not match alignment at character " + str(cursor))
+            times.append((part[0][1], part[-1][2]))
+            cursor += len(phrase)
+        if cursor != len(chars):
+            raise ValueError("Uncaptioned alignment text at end of line")
+    if times is None:
+        if not chunks:
+            return []
+        weights = [max(3, sum(len(t.strip()) for t, _ in c)) for c in chunks]
+        bounds = [0.0]
+        for weight in weights:
+            bounds.append(bounds[-1] + audio_dur * weight / sum(weights))
+        times = list(zip(bounds, bounds[1:]))
+    if len(times) != len(chunks):
+        raise ValueError("Provide one timing pair per caption")
+    ranges = []
+    prev = 0
+    for start, end in times:
+        if not prev <= start < end <= audio_dur + 0.025:
+            raise ValueError(f"Invalid or overlapping caption interval {start}, {end}")
+        left, right = round((offset + start) * fps), round((offset + end) * fps)
+        if right <= left:
+            raise ValueError("Caption shorter than one frame, merge adjacent phrases")
+        ranges.append((left, right))
+        prev = end
+    return ranges
 
 
 def main() -> None:
@@ -152,10 +220,16 @@ def main() -> None:
     palette = plan.get("palette", {"W": [255, 255, 255, 255], "G": [255, 224, 66, 255]})
     windows = detect_segment_shot_windows(plan["segments"])
     shots = plan["shots"]
-    assert len(windows) == len(shots), f"Segment shot count ({len(windows)}) != plan shots ({len(shots)})"
+    if not shots or len(windows) != len(shots):
+        raise ValueError(f"Segment shot count ({len(windows)}) != plan shots ({len(shots)})")
 
     sr, W, H, sub_y0 = 44100, 1080, 1920, 1365
     fps = int(plan.get("fps", 60))
+    sub_y0 = int(plan.get("caption_y", sub_y0))
+    if not 0 <= sub_y0 <= H - 210 or not 1 <= fps <= 120:
+        raise ValueError("Check caption_y (0..1710) and fps (1..120)")
+    if plan.get("motion", "auto") not in ("auto", "sample"):
+        raise ValueError("motion must be auto or sample")
     rotate90 = bool(plan.get("rotate90", False))
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.manifest_out.parent.mkdir(parents=True, exist_ok=True)
@@ -174,8 +248,12 @@ def main() -> None:
                 sr=sr,
             )
             audio_dur = len(pcm) / sr
-            shot_dur = max(shot.get("min_dur", 1.8), audio_dur + shot.get("gap_after", 0.14))
-            n_frames = max(18, round(shot_dur * fps))
+            offset = shot.get("audio_offset_s", 0.0)
+            gap = shot.get("gap_after", 0.14)
+            if min(offset, gap) < 0:
+                raise ValueError("Negative audio offset or gap")
+            shot_dur = max(shot.get("min_dur", 1.8), offset + audio_dur + gap)
+            n_frames = max(18, math.ceil(shot_dur * fps))
             exact_dur = n_frames / fps
 
             padded = np.zeros(round(exact_dur * sr), dtype=np.float32)
@@ -187,7 +265,9 @@ def main() -> None:
             src_mp4, t_in, t_out, is_30 = windows[idx]
             src_dur = max(0.2, t_out - t_in)
             speed_factor = exact_dur / src_dur
-            if fps > 30:
+            if plan.get("motion") == "sample":
+                interp = f"fps={fps}"
+            elif fps > 30:
                 interp = f"framerate=fps={fps}:interp_start=0:interp_end=255:scene=8.2"
             elif is_30:
                 interp = f"fps={fps}"
@@ -211,12 +291,12 @@ def main() -> None:
                 "-c:v", "libx264", "-preset", "fast", "-crf", "16", "-pix_fmt", "yuv420p",
                 str(seg_files[idx]),
             ]
-            c_counts = chunk_frame_counts(shot["chunks"], min(n_frames - 2, round(audio_dur * fps)), n_frames)
-            seg_ov = []
-            for chunk, nf in zip(shot["chunks"], c_counts):
+            blank = np.zeros((210, W, 4), dtype=np.float32)
+            seg_ov = [blank] * n_frames
+            for chunk, (left, right) in zip(shot["chunks"], caption_ranges(shot, fps, audio_dur)):
                 arr = np.array(render_chunk_rgba(chunk, args.font, palette), dtype=np.float32)
-                for _ in range(nf):
-                    seg_ov.append(arr)
+                right = min(right, n_frames)
+                seg_ov[left:right] = [arr] * (right - left)
             shot_overlays.append((idx, n_frames, shot.get("flash_impact", False), seg_ov))
             shot_meta.append({"index": idx + 1, "stem": shot["stem"], "start_s": round(cur_frame / fps, 3), "dur_s": round(exact_dur, 3), "n_frames": n_frames})
             cur_frame += n_frames
@@ -268,7 +348,8 @@ def main() -> None:
                 proc.stdin.write(np.clip(fr, 0, 255).astype(np.uint8).tobytes())
                 rc += 1; fi += 1
         proc.stdin.close()
-        assert proc.wait() == 0
+        if proc.wait() or fi != cur_frame:
+            raise RuntimeError(f"Render failed or frame count mismatch ({fi}/{cur_frame})")
 
     args.manifest_out.write_text(json.dumps({"fps": fps, "total_frames": fi, "total_dur_s": round(fi / fps, 3), "shots": shot_meta}, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"DONE: {fi} frames ({fi/fps:.2f}s) -> {args.out}")

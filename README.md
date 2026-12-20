@@ -11,6 +11,12 @@ Stage and film scenes in Roblox Studio, then use Python and FFmpeg to add voices
   <sub>Three frames from one Thai-language episode · Classroom → Courtyard → Rooftop</sub>
 </p>
 
+## v3 · Direct an episode
+
+Start with [three possible openings](references/youtube-shorts-craft.md). Record the dialogue before capture, then [cue a listener reaction and animate the speaker’s mouth](references/direction.md). Use [the example plan](examples/render_plan.json) and [editing guide](references/editing.md) for timed Thai captions and frame sampling. Carry [episode state](templates/episode.json) into the next script and [review audience data](references/review.md) when available.
+
+**Upgrading from v2** — Integer PTS files now require an explicit segment time base or ffprobe on PATH. Captions clear during pauses. Existing shots without acting tracks still use their run callback. Run `python -m unittest discover -s tests` after installing the Python dependencies.
+
 ## How it works
 
 1. **Plan the shots.** Give your agent a story outline, dialogue and a target length. Use the [story guide](references/youtube-shorts-craft.md) to break the episode into scenes.
@@ -45,10 +51,10 @@ Or per-project inside `.agents/skills/roblox-story-shorts/`.
 ```text
 roblox-story-shorts/
 ├── assets/                                   # Episode stills and promotional artwork
-├── SKILL.md                                  # Complete 6-phase HD 60fps workflow for AI agents
+├── SKILL.md                                  # Complete 7-phase HD 60fps workflow for AI agents
 ├── references/
 │   ├── house-style.md                        # Anime lighting, soft CartoonOutline, VectorFaceGui, 90° HD & audio rules
-│   └── youtube-shorts-craft.md               # Viral Shorts framing, pacing, multi-act retention & lighting craft
+│   └── youtube-shorts-craft.md               # Opening choices, payoff and framing
 └── scripts/
     ├── studio_r6_face_outline.luau           # Adds per-zone soft CartoonOutline + welded FacePlate VectorFaceGui
     ├── blocky_beast_rig_template.luau        # Generates 17-Motor6D blocky quadruped rigs + pose library
