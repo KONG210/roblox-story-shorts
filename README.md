@@ -1,70 +1,28 @@
-<p align="center">
-  <img src="./assets/promo-banner.jpg" alt="Roblox Story Shorts — Open-Source AI Agent Skill" width="100%" />
-</p>
+<h1 align="center">Roblox Story Shorts</h1>
 
-<h1 align="center">roblox-story-shorts</h1>
-
-<p align="center">
-  <strong>Open-source AI agent skill & production toolkit for vertical <code>1080×1920</code> (<code>9:16</code>, <code>60 fps</code>) animated Roblox story Shorts directly inside Roblox Studio.</strong>
-</p>
+<p align="center">An AI agent skill for turning a story outline into a vertical animated short.<br />
+Stage and film scenes in Roblox Studio, then use Python and FFmpeg to add voices, captions and music.</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Roblox%20Studio-MCP%20Automated-00A2FF?style=for-the-badge&logo=roblox" alt="Roblox Studio MCP" />
-  <img src="https://img.shields.io/badge/Output-1080x1920%2060fps-FF4B6E?style=for-the-badge" alt="1080x1920 60fps" />
-  <img src="https://img.shields.io/badge/Voice-ElevenLabs%20v4-6C47FF?style=for-the-badge" alt="ElevenLabs v4" />
-  <img src="https://img.shields.io/badge/License-MIT-22C55E?style=for-the-badge" alt="MIT License" />
+  <img width="31%" src="./assets/showcase-classroom.jpg" alt="A student holds up a paper in front of the classroom board" />
+  <img width="31%" src="./assets/showcase-rain.jpg" alt="A student walks alone through the courtyard at night, with Thai subtitles" />
+  <img width="31%" src="./assets/showcase-rooftop.jpg" alt="The two students meet on the rooftop at sunset" />
+  <br />
+  <sub>Three frames from one Thai-language episode · Classroom → Courtyard → Rooftop</sub>
 </p>
 
----
+## How it works
 
-Built from real multi-episode production workflows combining **Roblox Studio MCP** automation, cel-style R6 characters (`VectorFaceGui` + soft `CartoonOutline`), articulated `17-Motor6D` blocky creatures, anime/cinema 3-zone lighting, **`90°`-rotated HD portrait capture**, exponential joint Lerp damping, multi-voice ElevenLabs TTS, **`60 fps` smooth motion rendering**, pop-up captions, and voice-ducked multi-act BGM/SFX mixing.
-
----
-
-## Real Production Showcase (`1080×1920` · `60 fps` · Rendered Directly from Roblox Studio)
-
-Frames below were captured directly from Roblox Studio (`Level21` + `Rotate90HD`) and rendered through this exact pipeline with localized pop-up captions and 3-zone anime lighting:
-
-<table>
-  <tr>
-    <td align="center" width="33%">
-      <img src="./assets/showcase-classroom.jpg" alt="Zone 1: Anime Classroom Golden Afternoon" width="100%" />
-      <br />
-      <sub><strong>Act 1 — Classroom Afternoon</strong><br />Warm window key light + soft face shading</sub>
-    </td>
-    <td align="center" width="33%">
-      <img src="./assets/showcase-rain.jpg" alt="Zone 2: Rainy Courtyard Night" width="100%" />
-      <br />
-      <sub><strong>Act 3 — Rainy Courtyard</strong><br />Wet cobblestone reflections + world-aligned rain</sub>
-    </td>
-    <td align="center" width="33%">
-      <img src="./assets/showcase-rooftop.jpg" alt="Zone 3: Golden-Hour Rooftop Finale" width="100%" />
-      <br />
-      <sub><strong>Act 5 — Sunset Rooftop Finale</strong><br />Twilight skyline + glowing sakura + 60fps pop-up subs</sub>
-    </td>
-  </tr>
-</table>
+1. **Plan the shots.** Give your agent a story outline, dialogue and a target length. Use the [story guide](references/youtube-shorts-craft.md) to break the episode into scenes.
+2. **Direct the action in Studio.** Use the Luau templates to pose R6 characters, change expressions and time camera moves. With Studio MCP enabled, your agent can help run the scenes and capture short takes.
+3. **Finish the edit.** The Python scripts rotate the footage upright, time captions to the dialogue and lower the music under speech. Export a **1080 × 1920** video at **60 fps** using frame interpolation.
 
 <details>
-  <summary><strong>Bonus: Matching Character Promo / Channel GFX Artwork</strong></summary>
-  <p align="center">
-    <br />
-    <img src="./assets/showcase-gfx-duo.jpg" alt="Matching Roblox GFX Character Promo Art" width="420" />
-    <br />
-    <sub>Matching stylized Roblox GFX profile / channel branding generated alongside the Roblox Studio episode.</sub>
-  </p>
+  <summary>How portrait capture works</summary>
+
+On a landscape display, cropping the center of the viewport discards much of the image. The [cutscene director](scripts/cutscene_director_template.luau) can roll the camera 90° so the long side of the viewport captures the height of the shot. The [render script](scripts/render_9x16_subtitles.py) turns the footage upright. The detail you capture depends on your viewport size.
+
 </details>
-
----
-
-## Key Upgrades in v2 (`HD 60fps` Production Pipeline)
-
-- **`Rotate90HD` Portrait Capture (`3.3×–3.7×` Sharper on 1080p Screens):** Rotates the Studio camera `90°` with exact vertical-to-horizontal FOV conversion (`deg(2 * atan(tan(rad(fov/2)) * 9/16))`) to record `747×1328`–`800×1422` real portrait pixels instead of cropping a blurry `414×736` strip, then auto-rotates upright (`transpose=2`) during render.
-- **Silky `60 fps` Smooth Motion:** Exponential `Lerp` joint damping (`1 - exp(-11 * dt)`) on every R6 `Motor6D`, Cubic InOut camera gliding with organic handheld breathing sway, plus FFmpeg `60 fps` smooth frame-blended output (`framerate=fps=60`).
-- **Makoto Shinkai–Style Anime Lighting:** Fixes blown-out white faces by setting `VectorFaceGui.LightInfluence = 0.85, Brightness = 0.92`, balances interior fills + directional `Shadows = true` key lights, softens `CartoonOutline` (`OutlineTransparency = 0.72`), and forces `RenderQuality = Level21`.
-- **Bulletproof MCP Batch Capture & Verification:** Short `5–13s` black-bracketed batches cleanly fit inside Studio's `30s` rolling buffer with automated brightness checks (`0` white frames, `0` black frames, `0` audio clipping).
-
----
 
 ## Install as an AI Agent Skill
 
@@ -86,7 +44,7 @@ Or per-project inside `.agents/skills/roblox-story-shorts/`.
 
 ```text
 roblox-story-shorts/
-├── assets/                                   # Promo banner & 1080x1920 60fps real showcase stills
+├── assets/                                   # Episode stills and promotional artwork
 ├── SKILL.md                                  # Complete 6-phase HD 60fps workflow for AI agents
 ├── references/
 │   ├── house-style.md                        # Anime lighting, soft CartoonOutline, VectorFaceGui, 90° HD & audio rules
