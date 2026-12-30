@@ -11,11 +11,22 @@ Stage and film scenes in Roblox Studio, then use Python and FFmpeg to add voices
   <sub>Three frames from one Thai-language episode · Classroom → Courtyard → Rooftop</sub>
 </p>
 
-## v3 · Direct an episode
+## v5.1 · 100-Clip Empirical Pro Engine + Zero-Pop Lighting Settle
 
-Start with [three possible openings](references/youtube-shorts-craft.md). Record the dialogue before capture, then [cue a listener reaction and animate the speaker’s mouth](references/direction.md). Use [the example plan](examples/render_plan.json) and [editing guide](references/editing.md) for timed Thai captions and frame sampling. Carry [episode state](templates/episode.json) into the next script and [review audience data](references/review.md) when available.
+Upgraded from empirical telemetry of **103 viral Roblox Story Shorts** (63 Global + 40 Thai, up to 94.06M Global / 11.32M Thai views) + 30-exemplar visual/acting reverse-engineering and **7 Non-Negotiable Quality Laws**:
 
-**Upgrading from v2** — Integer PTS files now require an explicit segment time base or ffprobe on PATH. Captions clear during pauses. Existing shots without acting tracks still use their run callback. Run `python -m unittest discover -s tests` after installing the Python dependencies.
+1. **Zero Floor Z-Fighting:** Baseplate sunk, `>= 0.12–0.16` stud layer separation, staggered 3D `Slate`/`Basalt` debris craters, and automated `--check-flicker` QA.
+2. **Dense 360° Backgrounds:** Real Creator Store models, opened real-glass windows revealing 3D exteriors, and zero empty horizon voids.
+3. **Cinema Lighting & Post-FX (`+238%` Deep Shadows):** 6 calibrated lighting presets, live `DepthOfFieldEffect` rack-focus, and anti-blowout Bloom tuning (`Threshold >= 1.80`).
+4. **Zero Jagged Character Outlines:** Permanently removes `CartoonOutline` (`Highlight`) borders.
+5. **High-Art `1024×1024` Anime/PNG Faces:** 8× supersampled transparent PNG expression sheets (`rbxasset://textures/`) + `1024×1024 FixedSize` fallback.
+6. **Zero Cut-In Lighting Pop-In (`v5.1`):** `0.70s` pre-shot black-slate lighting settle in `cutscene_director_v5.luau` + exact 1-to-1 non-black run splitting in `render_v5_universal.py` so ShadowMap/GI/Auto-Exposure finish baking before Frame 1.
+7. **Play-Mode `QualityLevel.Level21` & Light-Stack Guard (`v5.1`):** Forces `QualityLevel.Level21` in Client and purges stray imported prop lights (`purgeStrayLights`) to prevent Play-mode blowout.
+
+Run `python -m unittest discover -s tests` after installing Python dependencies.
+
+## Companion Skills Ecosystem
+Works seamlessly alongside `SyphoDev-yt/roblox-ai-skills` (`roblox-map`, `roblox-vfx`, `roblox-animation`, `roblox-cutscene`, `roblox-3d-model`, `roblox-texture-gen`, `roblox-sfx`), `Intelfy-Co/virality-skills` (`intelfy-vfx`, `roblox-animations`, `roblox-thumbnails`), `laSenu/roblox-in-this-town`, and `Tripo 3D`.
 
 ## How it works
 

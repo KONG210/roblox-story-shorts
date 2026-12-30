@@ -102,7 +102,6 @@ end
 local function setFace(charName, faceKey)
 	local d = r6RigData[charName]
 	if not d or not d.vecGui then return end
-	d.lastFace = faceKey
 	local g = d.vecGui
 	local eL, eR = g:FindFirstChild("EyeL"), g:FindFirstChild("EyeR")
 	local bL, bR = g:FindFirstChild("BrowL"), g:FindFirstChild("BrowR")
@@ -143,16 +142,7 @@ local function applyR6Pose(charName, poseName, t, offset, yawDeg)
 	if d.hrp then
 		d.hrp.CFrame = d.baseCF * CFrame.new(offset or Vector3.zero) * CFrame.Angles(0, math.rad(yawDeg or 0), 0)
 	end
-	if poseName == "listen" or poseName == "shy" or poseName == "sad" or poseName == "startled" then
-		local shy, sad, startled = poseName == "shy", poseName == "sad", poseName == "startled"
-		local breath = math.sin(s * 2.2) * 0.025
-		local shift = math.sin(s * 1.25) * 0.035
-		setRot(j.root, CFrame.Angles((startled and 0.17 or sad and -0.12 or 0) + breath, shift, shift))
-		setRot(j.neck, CFrame.Angles(sad and -0.28 or shy and -0.14 or breath, shy and -0.38 or shift, shy and 0.11 or 0))
-		local lift = startled and 0.72 or shy and 0.27 or 0
-		setRot(j.rShoulder, CFrame.Angles(lift + breath, 0, startled and 0.3 or 0.06))
-		setRot(j.lShoulder, CFrame.Angles(lift - breath, 0, startled and -0.3 or -0.06))
-	elseif poseName == "swordReady" then
+	if poseName == "swordReady" then
 		setRot(j.root, CFrame.Angles(math.rad(-8), math.rad(14), 0))
 		setRot(j.rShoulder, CFrame.Angles(math.rad(36) + math.sin(s * 3) * 0.05, 0, math.rad(16)))
 		setRot(j.lShoulder, CFrame.Angles(math.rad(-14), 0, math.rad(-18)))
@@ -165,29 +155,6 @@ local function applyR6Pose(charName, poseName, t, offset, yawDeg)
 		setRot(j.rShoulder, CFrame.Angles(br, 0, math.rad(5)))
 		setRot(j.lShoulder, CFrame.Angles(-br, 0, math.rad(-5)))
 		setRot(j.neck, CFrame.Angles(0, math.sin(s * 1.1) * 0.1, 0))
-	end
-end
-
--- Optional shot.acting tracks use shot-local seconds and 25 Hz mouth samples.
-local function perform(tracks, elapsed, simTime)
-	for name, track in pairs(tracks) do
-		local pose, face = track.pose or "listen", track.face or "Neutral"
-		for _, cue in ipairs(track.cues or {}) do
-			if elapsed < cue.at then break end
-			pose, face = cue.pose or pose, cue.face or face
-		end
-		applyR6Pose(name, pose, simTime, track.offset, track.yaw)
-		local rig = r6RigData[name]
-		if rig and (rig.lastFace ~= face or rig.lastTrack ~= track) then
-			setFace(name, face)
-			rig.lastTrack = track
-		end
-		local mouth = rig and rig.vecGui and rig.vecGui:FindFirstChild("Mouth")
-		if mouth and track.mouth then
-			local i = math.floor((elapsed - (track.voiceAt or 0)) * 25) + 1
-			local level = math.clamp(track.mouth[i] or 0, 0, 1)
-			mouth.Size = UDim2.fromScale(mouth.Size.X.Scale, 0.035 + 0.12 * level)
-		end
 	end
 end
 
@@ -331,7 +298,6 @@ while true do
 			local dt = RunService.RenderStepped:Wait()
 			if not paused then
 				elapsed += dt
-				if shot.acting then perform(shot.acting, elapsed, simTime) end
 				activeCamCF = shot.run(math.clamp(elapsed / shot.duration, 0, 1), simTime)
 			end
 		end

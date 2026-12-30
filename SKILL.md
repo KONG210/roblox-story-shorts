@@ -1,85 +1,111 @@
 ---
 name: roblox-story-shorts
 description: >-
-  End-to-end production workflow for vertical 9:16 (1080x1920 60fps) Roblox Studio animated
-  story Shorts (anime romance, school drama, fantasy battles, lore reveals, and narrative Shorts)
-  using Roblox Studio MCP, cel-style R6 VectorFaceGui + soft CartoonOutline rigs, articulated
-  Motor6D blocky creatures, cinema/anime lighting, 90-degree rotated HD portrait capture,
-  smooth joint Lerp damping, OBS [F9] / MCP video capture, multi-voice ElevenLabs TTS,
-  and automated 60fps FFmpeg/Pillow pop-up subtitles with voice-ducked BGM and SFX.
-  Use when the user asks to create, direct, upgrade, capture, voice, or edit a vertical
-  Roblox animated story or YouTube Short / TikTok in Roblox Studio.
+  V5.1 ("100-Clip Empirical Pro Engine + Zero-Pop Lighting Settle") end-to-end production skill for
+  viral vertical 9:16 (1080x1920 60fps) Roblox Studio animated story Shorts, TikToks, and cinematic
+  anime/movie tributes. Grounded in 103-clip empirical telemetry + 30-exemplar visual/acting
+  reverse-engineering (up to 94.06M Global / 11.32M Thai views) and 7 non-negotiable Quality Laws:
+  zero floor Z-fighting, dense 360° high-detail backgrounds, Cinema Lighting + Post-FX (+238% deep
+  shadows + live DoF rack-focus), zero jagged CartoonOutline Highlights, high-art 1024x1024 anime/PNG
+  faces, zero cut-in lighting pop-in (0.70s pre-shot black-slate lighting settle + exact run splitting),
+  and Play-mode QualityLevel.Level21 + stray prop-light purge. Integrated with companion skills for
+  maps (roblox-map), VFX (roblox-vfx, intelfy-vfx), animation (roblox-animation, roblox-animations),
+  3D props (roblox-3d-model, tripo-3d), textures (roblox-texture-gen), cutscenes (roblox-cutscene),
+  SFX (roblox-sfx), and thumbnails (roblox-thumbnails). Use whenever creating, brainstorming,
+  directing, animating, voicing, scoring, fixing, or editing a vertical Roblox story / anime Short.
 ---
 
-# Roblox Story Shorts Production Skill
+# Roblox Story Shorts — V5.1 ("100-Clip Empirical Pro Engine + Zero-Pop Settle")
 
-Build high-retention `1080x1920` (`9:16`, `60 fps`) animated storytelling Shorts directly inside **Roblox Studio** with expressive R6 characters, articulated blocky creatures, cinema/anime lighting, smooth damped camera & joint motion, `90°`-rotated HD capture on single 1080p monitors, multi-character voiceovers, and dynamic pop-up captions.
-
----
-
-## Prerequisites & Safety
-
-- **Roblox Studio** connected via MCP (`Roblox_Studio` tools: `execute_luau`, `screen_capture`, `start_stop_play`, `video_capture`, `get_console_output`, `save_place`).
-- **Python 3.10+** with `numpy`, `pillow`, and `imageio-ffmpeg`.
-- **Optional TTS/SFX:** Set `ELEVENLABS_API_KEY` in your environment (`never` hardcode API keys into scripts or prompts). On the ElevenLabs Free tier, use **Premade Voices** with `model_id = "eleven_v4"` (Community Library voices return `402 paid_plan_required`).
-- **Optional Bold Font:** Use a bold display font for your target language (e.g., Windows `Leelawadee UI Bold` / `LeelaUIb.ttf` or [Kanit](https://fonts.google.com/specimen/Kanit) for Thai/Latin) and pass `--font /path/to/font.ttf`.
+Synthesizes **103-clip empirical viral telemetry + 30-exemplar frame-by-frame craft analysis** (up to **94.06M Global / 11.32M Thai views**) + our battle-tested Studio/capture pipeline + **`SyphoDev-yt/roblox-ai-skills`** (`roblox-map`, `roblox-vfx`, `roblox-animation`, `roblox-cutscene`, `roblox-3d-model`, `roblox-texture-gen`, `roblox-sfx`) + **`Intelfy-Co/virality-skills`** (`intelfy-vfx`, `roblox-animations`, `roblox-thumbnails`) + **`laSenu/roblox-in-this-town`** + **`Tripo 3D`** + local **`Blender 5.3` / FFmpeg** into one zero-compromise workflow.
 
 ---
 
-## v3 production workflow
+## The 7 Mandatory V5.1 Quality Laws (Non-Negotiable — Zero Exceptions!)
 
-For a partial task, run only the relevant steps. Writing, analytics and planning need no Studio session. Keep project records outside the installed skill.
+Every Roblox Studio build, still check, capture, and render MUST enforce all 7 laws:
 
-### Phase 1 — Story and continuity
-Read the latest episode record before writing a sequel. Follow [story direction](references/youtube-shorts-craft.md) to compare three distinct openings, select one, and map each beat to a visible change. Respect a supplied opening or locked script. Choose runtime from the story and user brief. Record the ending as standalone or serial. Copy [the episode template](templates/episode.json) into the project and replace the sample data.
+1. **ZERO Floor Z-Fighting / Flicker:** Sink/remove `Workspace.Baseplate` to `Y = -40` (or `-88`) and delete any flat ground pads inside inserted Creator Store models. Enforce strict `>= +0.12–0.16` stud vertical clearance: Subfloor `0.00` → Floor/Tile `+0.12` → Sidewalk/Rug/Stage `+0.26` → 3D Slate/Basalt Cracks `+0.40 + 0.008 * idx` (stagger sibling shards, set `Transparency = 1` when off-shot!).
+2. **Dense 360° High-Detail Backgrounds & Dressing:** Delegate complex set blockouts & environmental dressing to **`roblox-map`** + **`roblox-building`** + **`roblox-3d-model`** / **`tripo-3d`** + **`roblox-texture-gen`**. Seal 100% of every `9:16` camera sightline with multi-height skylines, layered trees/hedges, `Terrain.Clouds`, opened real-glass windows showing 3D exterior trees, and rich interior props. ZERO empty horizon voids or bare cube walls.
+3. **Cinema Lighting & Post-FX (`+238%` Deep Shadows Signal):** Empirical #1 viral differentiator (`14.92%` vs `4.41%` deep shadows, `p=0.0018`; median shot luma `~106–112`). Lock `GlobalShadows = true`, `ColorCorrectionEffect`, `BloomEffect` (`Threshold >= 1.80`, `Intensity <= 0.12` under `Level21` so clothes never clip white!), `SunRaysEffect`, `Atmosphere`, unobstructed practical lights (`CastShadow = false` on lamp shades/fixtures), and live **`DepthOfFieldEffect` rack-focus** (wrap any `Lighting.Technology` access in `pcall`).
+4. **ZERO Jagged Character Outlines:** **0/30** top viral 3D Roblox exemplars use `CartoonOutline` (`Highlight`) borders. Permanently **purge all `CartoonOutline` `Highlight` instances** (`purgeCartoonOutlines()`); separate characters with shallow DoF bokeh + rim light + real shadows.
+5. **High-Art `1024×1024` Redesigned Anime/Roblox Faces:** Prefer **Tier A — 8× supersampled Python/Pillow transparent `1024×1024` PNG expression sets** (curved Bézier lashes, layered irises, expressive mouths, 15–25 emotions + `talk_a/b/c` lip-sync, via `roblox-cutscene/scripts/faces.py` or `roblox-in-this-town`) loaded onto `FacePlate` `SurfaceGui` via `rbxasset://textures/<cast>/<expr>.png` (zero upload friction, zero blur, way cleaner than blocky UI `Frame` shapes!). Use `studio_r6_face_v5.luau` vector UI only as rapid prototype fallback.
+6. **ZERO Cut-In Lighting Pop-In (`0.70s` Pre-Shot Black-Slate Settle):** NEVER cut straight into a new zone (`800+` studs away) or new `ClockTime` lighting preset on Frame 0 — Roblox's ShadowMap, Voxel GI, Reflection Probes, and Auto-Exposure need `~0.4–0.6s` to bake, causing an ugly dark-then-bright flash at shot start! In `cutscene_director_v5.luau` (`isBatchMode`), ALWAYS snap lighting + camera to Frame 0 under an opaque `#000000` `blackFade` slate for **`0.70s`** before revealing the shot, and let `render_v5_universal.py` automatically split each non-black run 1-to-1!
+7. **Play-Mode `QualityLevel.Level21` Lock + Stray Prop-Light Purge:** Setting `EditQualityLevel = Level21` in Edit mode does **NOT** carry into Playtest Client (which defaults to `Automatic`/low Voxel lighting!). ALWAYS run `pcall(function() settings().Rendering.QualityLevel = Enum.QualityLevel.Level21 end)` inside the **Client** script AND call `purgeStrayLights()` on imported Creator Store models (which often hide dozens of stacked `SpotLight`s that cause nuclear white blowout in Play mode!). Also ensure Studio window is **maximized** (`ShowWindow(h, 3)`) and `IsIconic == false` before every capture.
 
-### Phase 2 — Voice and timing lock
-Use supplied voice clips or generate per-shot MP3s with [batch TTS](scripts/elevenlabs_batch_tts.py) when requested. Check names, Thai tone and pauses by listening. Measure the finished line, including any preprocessing. Set the director duration to the maximum of the minimum shot length (default 1.8 s), 18 frames, and voice delay + audio length + trailing beat (default 0.14 s). Use the same order and durations in the capture plan. For silent beats use a silent MP3 of the intended length and empty chunks. Prepare mouth tracks now using [performance notes](references/direction.md).
+---
 
-### Phase 3: World Building & Anime Lighting (Zero Overexposure / Zero Mud)
-Read [references/house-style.md](./references/house-style.md) and [references/youtube-shorts-craft.md](./references/youtube-shorts-craft.md) before writing world Luau:
-1. **Separate zones cleanly:** Space distinct story locations `600–800+` studs apart (`FogEnd = 165–280`) and swap `SkyPresets` per zone so distant zones never photobomb the horizon.
-2. **Enclose every `9:16` sightline in 3 layers:** Foreground arch/pillars (`Foreground`) -> action stage (`Midground`) -> walls, trees, buildings, or low-poly distant skyline (`Background`). Never leave exposed flat baseplate edges.
-3. **Max Studio Quality:** Force `settings().Rendering.QualityLevel = Enum.QualityLevel.Level21` for crisp shadows and anti-aliasing.
-4. **Lighting rules (No Blown-Out White Faces!):**
-   - **Avoid Light Stacking:** Keep interior ceiling fill `PointLight`s low (`0.14–0.35`) paired with one directional key/window light (`Brightness = 0.85, Shadows = true`).
-   - **Balanced Shadows:** Use `Ambient` / `OutdoorAmbient` in `RGB(58–86)` with `ExposureCompensation = -0.10` to `-0.15` and `Bloom.Threshold = 1.65` (`Intensity = 0.08`) so skin tones never clip to pure white while dark outfits remain 100% readable.
-   - **Night / Rainy scenes:** Add localized warm street/lamp pools (`0.45–0.95`) and set rain `ParticleEmitter.Orientation = Enum.ParticleOrientation.VelocityParallel` so streaks always fall vertically in 3D world space (even in `Rotate90HD` mode).
+## Core Mindset: Zero-Ego Co-Director
 
-### Character setup — R6 Cel Characters, Articulated Beasts & Multi-Layer VFX
-1. Run [scripts/studio_r6_face_outline.luau](./scripts/studio_r6_face_outline.luau) to attach:
-   - `CartoonOutline` (`Highlight`, `FillTransparency = 1`, soft anime rim `OutlineColor = Color3.fromRGB(48, 36, 60)`, `OutlineTransparency = 0.72`, `Enabled = false` by default so the director enables `<= 8` outlines per active zone and stays under Roblox's 31-`Highlight` engine limit).
-   - `FacePlate` (`1.06 x 0.96 x 0.03` welded at `head.CFrame * CFrame.new(0, 0.02, -0.615)`) + `VectorFaceGui` (`256x256` crisp animated eyes, brows, blush, sweat/tears, automatic `3.2s` blinks). **Critical:** Set `VectorFaceGui.LightInfluence = 0.85, Brightness = 0.92` so faces receive natural scene shading instead of glowing pure white!
-2. **Weld Safety:** Always destroy an existing `WeldConstraint` before changing a held prop's `CFrame`, then create a fresh `WeldConstraint`, so you never twist the parent R6 rig.
-3. Use [scripts/blocky_beast_rig_template.luau](./scripts/blocky_beast_rig_template.luau) for `17-Motor6D` blocky quadrupeds driven by `Transform` poses (`idle`, `roar`, `crouchSnarl`, `clawSwipe`, `gallop`, `bow`).
-4. **Multi-layer VFX:** Combine expanding shockwave rings (`16+` segments), `Beam`/`Trail` slashes, `ParticleEmitter` sparks/rain/hearts, and `DepthOfFieldEffect` (`FarIntensity = 0.08–0.16`, `NearIntensity = 0`).
+1. **Brainstorm before executing.** Push back creatively if a hook is flat, a shot exceeds `2.6s` with static acting, or audio sounds synthetic. Propose 2–3 bold alternatives before building.
+2. **Judge every frame on retention, emotion, lighting contrast, and sound-OFF clarity** — never "script ran with 0 errors."
+3. **Inspect empirically before filming:** Always run a **Stills Gate** (including **ECU Face Close-Up**, **Low-Angle Floor Z-Fight Check**, and every zone wide) before recording 60fps capture batches.
 
-### Phase 4 — Direct and preview
-Plan lens position, screen direction and listener cues with [the shot guide](references/direction.md). Preview the opening, the strongest reaction and the final reveal at phone size, muted and with sound. Check camera clearance along the path, eyelines, facial legibility, subtitle space and prop continuity. Fix and repeat failed beats before final recording.
+---
 
-### Capture — Smooth Camera Direction, 90° HD Capture & QC
-1. Install [scripts/cutscene_director_template.luau](./scripts/cutscene_director_template.luau) into `StarterPlayerScripts`.
-2. **Silky Smooth Motion:**
-   - Drive R6 joints via **exponential Lerp damping** (`alpha = 1 - exp(-11 * dt)`) instead of snapping poses instantly.
-   - Use **Cubic InOut** camera easing + subtle organic handheld breathing sway (`0.012` studs) + damped impact sway instead of harsh high-frequency jitter.
-3. **90° Rotated HD Portrait Capture (`Rotate90HD` — 3.3×–3.7× Sharper on 1080p Monitors!):**
-   - On a landscape `1920x1080` screen, cropping center `9:16` only yields `~414x736`.
-   - Set `Lighting:SetAttribute("Rotate90HD", true)` during capture: the director rotates `cam.CFrame * CFrame.Angles(0, 0, math.rad(90))` and converts vertical FOV via `deg(2 * atan(tan(rad(fov/2)) * 9/16))`, filling **`747x1328`–`800x1422` real pixels**! Setting `"rotate90": true` in `render_plan.json` applies `transpose=2` automatically during render.
-4. **Reliable MCP `video_capture` Protocol:**
-   - Close dockable panels (`Explorer`, `Properties`, `Output`) for maximum viewport size, **never** enable `WindowManagement | FullScreen` (can break D3D composition), and **never minimize Studio** (`IsIconic == 1` pauses Windows 3D rendering and records solid white frames!).
-   - Keep each batch between **`5–13 seconds`** (`1–3` shots) so black lead-in + batch never exceeds the `30s` rolling buffer.
-   - Reset `BatchDone = false` *before* setting `CutsceneJump`, wait `0.8s` before polling `BatchDone == true`, and check every batch MP4 immediately for zero white frames and exact span match.
-   - Restore Studio panels (`Explorer`, `Properties`, `Output`) after capture finishes.
+## 7-Phase V5 Production Workflow
 
-### Phase 5 — Edit and subtitle
-Run [preflight and render](references/editing.md). Match the capture rotation and supply time-coded phrases where available. Check Thai vowel and tone marks, pauses, UI overlap and face occlusion. Compare sample mode against interpolation on fast gestures. Use the cleaner version.
+### Phase 1: Empirical Viral Concept, Bimodal Runtime & 0–3s Hook
+Read [references/v5-100clip-benchmark.md](./references/v5-100clip-benchmark.md) & [references/viral-hooks-and-directing.md](./references/viral-hooks-and-directing.md).
+- **Bimodal Runtime Sweet-Spot:** Deliberately build either a **`15–25s` viral loop** (#1 views: `830.9K` med; `1.94M` Global / `619.4K` Thai) OR a **`61–95s` full story arc** (#2 views: `694.6K` med; #1 Like Rate `3.29%` for `In-This-Town`). Avoid meandering `26–58s` middles!
+- **2-Beat 0–3s Visual Hook (Sound-OFF Test):** NEVER open with a calm static `3.5s` shot. Pack **`>= 2` visual beats inside `0.0–3.0s`** (2 quick cuts OR 1 shot + `crashZoom`/`zoom_punch`) with a **3-plane depth stack** (foreground edge prop + expressive hero face + background threat/rule).
+- **Clean Packaging (103-Clip Law):** Keep titles clean (**`0–1` hashtags**, zero `...`/`!!`/`??` or emoji clutter; `r=-0.469, p=0.003`).
+- **Storyboard Approval BEFORE Building:** Table with per-shot time, lens/move, multi-beat acting & face/sticker, lighting/DoF/badge, J-cut/riser/SFX, and karaoke stress word.
 
-### Phase 6: 3-Act BGM Ducking, SFX & Mandatory Visual Verification
-1. Mix voiceover + voice-ducked multi-act BGM + timed SFX cues with [scripts/mix_bgm_sfx.py](./scripts/mix_bgm_sfx.py).
-2. **Always verify before delivering:**
-   - Probe streams (`1080x1920`, requested frame rate, stereo AAC, `clips == 0`).
-   - Run an automated brightness scan across **every shot** in the final MP4 confirming zero solid white (`mean > 245, std < 15`) and zero solid black (`mean < 8`) frames.
-   - Extract and visually inspect `6–8` frames across all acts to verify lighting, text readability, and framing end-to-end.
+### Phase 2: Real Roblox World Building, 360° Sets & Zero-Z-Fight Setup
+Read [references/house-style.md](./references/house-style.md).
+- **ZERO-SLOP REAL ASSETS:** Dress R6 cast with real Roblox Catalog IDs (`HumanoidDescription` via `catalog_avatar_finder.py`) and build sets from visually verified **Creator Store free models** (strip all scripts/`ClickDetector`/`ProximityPrompt`/`Sound`/`Tool`/`Seat`, anchor every part, delete any flat `Y=0` ground slabs inside buildings).
+- **Enforce Laws #1–#5 Immediately:** Run **`scripts/studio_r6_face_v5.luau`** in Edit mode to sink `Baseplate` (`Y=-40`), purge all `CartoonOutline` Highlights, and install `1024×1024 FixedSize` anime faces on all R6 rigs.
+- **Retire Ugly UI & Neon Cracks:** Never bolt giant opaque black 3D boxes in midair or flat neon X-bar floor cracks! Use `createBadge()` translucent glowing pills (or 2D `hud_badges`) and `spawnRubbleCrater()` staggered 3D `Slate`/`Basalt` debris + non-emissive dust.
+- **Single-Source Lighting Lock:** `cutscene_director_v5.luau` (`applyLightingV5`) is the SOLE owner of `Lighting` and all Post-FX (`DaylightCinema`, `BedroomNight`, `CrisisStorm`, `GoldenSunset`, `HorrorLantern`, `ComedyBright`). Audit for competing scripts; force `QualityLevel = Level21`.
 
-### Phase 7 — Handoff and learning
-Save the updated episode record with what each character actually knows, unresolved questions and the next opening state. Distinguish completed checks from skipped ones. When the creator supplies results, use [the review guide](references/review.md) and propose one controlled change for the next episode. Never fabricate analytics.
+### Phase 3: Living Multi-Beat Acting, `1024px` Faces & Blender 5.3 Option
+Read [references/r6-slide-animation.md](./references/r6-slide-animation.md) & `scripts/cutscene_director_v5.luau`.
+- **Kill Static Mannequin Poses:** Never hold one rigid pose for `>0.8s`! Use **`tweenPoseR6(char, poseA, poseB, a, curve, dt)`** with 5 physical curves (`snap_overshoot`, `anticipation_hit`, `heavy_settle`, `smooth_drama`, `linear`) layered over **`applyLivingIdle()`** (breathing + micro head-drift) and **`applyTalkGesture()`** (asymmetric forearm gestures + cadence nods).
+- **Inward Functional Arm Grip & Honest Pelvis:** Use R6 shoulder socket slides (`arm <= 1.0`, `leg <= 1.5`, `head <= 0.15` studs) and `35%` pelvis follow (`100%` airborne). Use `applyImpactKnockback(..., "stagger" | "slam_squash")` for hits/falls.
+- **Expressive `1024px` Faces (`setFaceV5`):** 10 emotions (`Neutral`, `Happy`, `Smug`, `Determined`, `Angry`, `Shocked`, `PanicAsym` `o_O`, `Deadpan`, `SadCry`, `ClosedPeaceful`), automatic squash-stretch blinks, eye-dart saccades, `setMouth()` lip-sync (or `setTalking()` procedural cadence), and 6 animated stickers (`SweatDrop`, `AngerVein`, `GloomLines`, `TearStream`, `SparkleStar`, `ShockPop`).
+- **Blender 5.3 Headless Option:** For showcase fights, author FK JSON pose specs (`ARM_IK_FK = 0`), inspect dual-angle grey contact sheets, export `KeyframeSequence` (`sypho-roblox-animation`).
+
+### Phase 4: Pro Camera Grammar, Live DoF & `90° HD` Capture
+- **Median shot `1.4–2.4s`**, camera moving **`82–96%`** of runtime, theatre `45°` staging.
+- **Pro Camera Primitives (`cutscene_director_v5.luau`):** `crashZoom`, `whipPan`, `dutchTilt` (`8–14°`), `handheldNoise`, `fovPunch`, `frameForegroundOTS`, and live **`focusOnCharacter()` / `setRackFocus()`** (`FarIntensity = 0.35–0.50` on CU/MS; `0.12–0.20` on wides).
+- **Lens Contrast:** Wide-lens comedy ECU (`FOV 64–72` + Dutch tilt) vs Telephoto dramatic ECU (`FOV 32–40` + shallow DoF).
+- **Reliable `90° HD` Batch Capture:** `Rotate90HD = true`, `AutoBatchStart = 0` wait-for-jump, `BatchDone = false` before `CutsceneJump`, **`IsIconic == false`** (`SW_SHOWNOACTIVATE` — minimized Studio produces blank white/gray frames!). Audit every batch MP4 immediately; restore `CameraType = Fixed` (`FOV = 70`) in Edit mode when done.
+
+### Phase 5: Multi-Voice Acting, Lip-Sync, Real SFX & Pre-Lap Audio Design
+Read [references/sound-design-and-vfx.md](./references/sound-design-and-vfx.md).
+- **Voice & Lip-Sync:** ElevenLabs `eleven_v4` (`ELEVENLABS_API_KEY` env var — never hardcode!) + `mouth_sync.py` -> `setMouth()`. Zero dead air between lines.
+- **Real SFX + Pre-Lap Grammar (`mix_v4_audio.py`):** Verified Creator Store audio (`sypho-roblox-sfx`: `IsLoaded == true` + measured `TimeLength`) or real CC0 WAVs, **2–3 takes per one-shot** + `±6%` pitch jitter, `0.18s` Keep-Air, J-cuts (`0.3–1.2s` early), risers (`1.5–2.0s` before Act turns), breath-hold silence drop (`0.25–0.7s`) slamming into measured `#1` energy peak downbeat, `-10 to -12 dB` voice ducking.
+
+### Phase 6: V5 `uint16` `1080×1920 60fps` Render + Karaoke Captions & Impact FX
+1. **Pre-Render Gate:** `python scripts/plan_validator.py --plan render_plan.json --audio-cfg audio_cfg.json` (validates V5 fields, TikTok safe bounds, 0–3s hook beats, bimodal runtime, and clean title rules).
+2. **Render V5:** `python scripts/render_v5_universal.py --plan render_plan.json --out voiced_subtitled.mp4 --manifest timeline_manifest.json`
+   - Supports **active-word karaoke bounce captions** (`caption_mode: "karaoke"`, `Kanit-ExtraBold 96–108px`, `1.14×` active pop, Gold/Crimson/Cyan highlight, 2-line safe wrap at `y=1235–1310px`), **native 2D pop-in counter/sticker pill badges** (`hud_badges`), **anime impact frames** (`impact_frames` / `impact_mode`: `"bw"`, `"invert"`, `"white"`), **optical `zoom_punch`**, **4-frame directional whip-pan blur** (`transition_out`: `"whip_left"`/`"whip_right"`/`"whip_up"`/`"whip_down"`), and 100% V4 plan backward compatibility!
+3. **Audio Master:** `python scripts/mix_v4_audio.py --video voiced_subtitled.mp4 --manifest timeline_manifest.json --audio-cfg audio_cfg.json --out final.mp4`.
+
+### Phase 7: Mandatory Verification (`post_render_qa.py`) & Publishing Package
+1. **Automated QA + Z-Fight Flicker Audit + Contact Sheet:**
+   `python scripts/post_render_qa.py --video final.mp4 --manifest timeline_manifest.json --sheet-out qa_sheet.jpg --safe-box --check-flicker`
+   Verifies every shot brightness (`10 <= mean <= 235`), lower-third floor flicker (`flicker_warns = 0`), `rms ~0.10–0.13`, `peak <= 0.88`, `clips = 0`.
+2. **Visual Inspection:** Inspect `qa_sheet.jpg` via `read_file` across ALL shots — verify TikTok Safe Box (`x: 120–900, y: 240–1260`), sharp `1024px` faces, zero `CartoonOutline`, rich shadows/DoF, crisp karaoke captions & 2D badges, and zero horizon leaks.
+3. Remind user to **`Ctrl+S`** save `Place1`; deliver **Thailand prime window (`18:30–20:30 GMT+7`), 3 clean hook titles (`0–1` hashtags on YT), pinned comment CTA, and platform tags**.
+
+---
+
+## V5 Script & Reference Directory
+- **Scripts (`scripts/`):** `cutscene_director_v5.luau`, `studio_r6_face_v5.luau`, `render_v5_universal.py`, `plan_validator.py`, `post_render_qa.py`, `mix_v4_audio.py`, `mouth_sync.py`, `elevenlabs_batch_tts.py`, `catalog_avatar_finder.py` (V4 scripts preserved for legacy projects).
+- **References (`references/`):**
+  - [v5-100clip-benchmark.md](./references/v5-100clip-benchmark.md) — 103-clip telemetry, Top-25% vs Bot-25% drivers, Thai vs Global lighting moat, 30-exemplar playbook
+  - [viral-hooks-and-directing.md](./references/viral-hooks-and-directing.md) — Bimodal runtime, 0–3s 3-plane hook, lens contrast, pacing & safe box
+  - [house-style.md](./references/house-style.md) — 5 Quality Laws, 1024px face spec, Zero-Z-Fight Y-stack, 6 Cinema Lighting presets
+  - [r6-slide-animation.md](./references/r6-slide-animation.md) — R6 slide budgets, 35% Honest Pelvis, Blender 5.3 FK workflow
+  - [sound-design-and-vfx.md](./references/sound-design-and-vfx.md) — Real SFX sourcing, J-cut/L-cut/risers, beat-drop sync, VFX Rule Zero
+  - [chatgpt-coop-and-pitfalls.md](./references/chatgpt-coop-and-pitfalls.md) — Safe scene-polish co-op prompt & solved pitfalls
+  - [youtube-shorts-craft.md](./references/youtube-shorts-craft.md) — Shorts packaging & metadata
+
+## Companion Skills & Upstream Credits
+- **Maps, Dressing & 3D Props:** `roblox-map` (SyphoDev), `roblox-building`, `roblox-3d-model` (SyphoDev), `roblox-texture-gen` (SyphoDev), `tripo-3d` (Tripo 3D plugin)
+- **VFX & Action Effects:** `roblox-vfx` (SyphoDev), `intelfy-vfx` (Intelfy), `roblox-animation-vfx`
+- **Character Animation & Cutscenes:** `roblox-animation` (SyphoDev Blender FK), `roblox-animations` (Intelfy), `roblox-cutscene` (SyphoDev DSL/Faces/Fracture), `roblox-camera`, `roblox-characters`
+- **Audio, Packaging & Post:** `roblox-sfx` (SyphoDev), `roblox-audio`, `roblox-thumbnails` (Intelfy), `roblox-in-this-town`, `beat-sync-video-editing`, `ffmpeg-skill`
+- **Credits:** `SyphoDev-yt/roblox-ai-skills`, `Intelfy-Co/virality-skills`, `laSenu/roblox-in-this-town`, `yuzhang-zhong/roblox-style-video`, and original `roblox-story-shorts` pipeline by **KONG210**.

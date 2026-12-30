@@ -1,59 +1,74 @@
-# House Style & Technical Reference: Roblox Story Shorts
+# House Style & Technical Reference: Roblox Story Shorts (V5 Pro Standard)
 
-Engineering standards for visual clarity, framing, rigs, lighting, smooth 60fps capture, and audio across serialized Roblox `9:16` Shorts.
+Engineering standards for visual clarity, framing, rigs, cinema lighting, zero-Z-fight architecture, smooth 60fps capture, and audio across serialized Roblox `9:16` Shorts.
 
 ---
 
-## 1. Cel-Style R6 Characters & Blocky Creatures
+## 1. Clean 3D R6 Characters & `1024×1024` Anime Faces (User Laws #4 & #5)
 
-### Soft Anime Outlines (`Highlight`)
-- Attach a `Highlight` named `CartoonOutline` to every hero R6 character and beast rig:
-  - `FillTransparency = 1`
-  - `OutlineColor = Color3.fromRGB(48, 36, 60)` (soft dark plum/slate ink — never harsh pure black!)
-  - `OutlineTransparency = 0.72` (sleek rim definition without jagged low-res aliasing)
-  - `DepthMode = Enum.HighlightDepthMode.Occluded`
-- **Critical Roblox Limit:** Roblox caps simultaneous active `Highlight` instances at `31`. Keep `Enabled = false` by default and have the runtime director enable `CartoonOutline` **only for the active shot's zone** (`<= 8` highlights per frame).
+### ZERO Jagged Character Outlines (User Law #4 — Permanent Retirement of `CartoonOutline`)
+- **NEVER attach `CartoonOutline` (`Highlight`) borders to characters or props.**
+- 0/30 top viral 3D Roblox exemplars use `Highlight` outlines — jagged outline aliasing degrades perceived production quality immediately.
+- Separate characters from backgrounds the cinematic way: **shallow `DepthOfFieldEffect` bokeh + rim backlight + real `GlobalShadows`**!
+- Run `studio_r6_face_v5.luau` (or `purgeCartoonOutlines()` in `cutscene_director_v5.luau`) on any legacy place to strip all existing `CartoonOutline` `Highlight` instances cleanly.
 
-### Welded 2D Vector Faces (`FacePlate` + `VectorFaceGui`)
-- Standard Roblox R6 `Head` meshes protrude forward to `Z = -0.625`; placing a `SurfaceGui` directly on `Head` causes Z-clipping.
-- Always weld a massless invisible `FacePlate` (`1.06 x 0.96 x 0.03`) at `head.CFrame * CFrame.new(0, 0.02, -0.615)` with a `FixedSize` `256x256` `SurfaceGui`.
-- **Anti-Glow Rule (Critical!):** Always set `VectorFaceGui.LightInfluence = 0.85` and `Brightness = 0.92`. Low `LightInfluence` (`0.15–0.20`) causes faces to self-illuminate and clip to blown-out pure white!
-- Animate natural eye blinks every `3.2s` (`EyeL`/`EyeR` height `-> 0.03` for `~0.14s`) and drive expression presets cleanly (`Default`, `TsundereAngry`, `Smirk`, `Shocked`, `BlushShy`, `GentleSmile`, `Touched`, `AwakenGold`).
-- **Held Prop Weld Rule:** When repositioning a welded accessory/prop (`HeldUmbrella`, `HeldMilkBox`, sword), always destroy the `WeldConstraint` first, update the prop's `CFrame`, and create a fresh `WeldConstraint` — mutating `CFrame` while welded twists the parent R6 assembly.
+### High-Art `1024×1024` Anime/Roblox Faces (User Law #5 — 3-Tier Standard)
+- **Tier A (Recommended for Production — Redesigned Hand-Drawn/Pillow PNG Faces):**
+  - Generate crisp **`1024×1024` transparent PNG** expression sheets at `8×` supersampling via Python Pillow (using `roblox-cutscene/scripts/faces.py` or `roblox-in-this-town/references/characters_and_faces.md`: true Bézier curved upper/lower lashes, layered iris gradients, sculpted anime mouths, blush/tears/sweat, 15–25 expressions + `talk_a/b/c` lip-sync).
+  - Copy PNGs into `<Roblox Studio>/content/textures/<cast>/` and display on `FacePlate` (`SurfaceGui`, `PixelsPerStud = 400` or `FixedSize 1024×1024`, `LightInfluence = 0.22`) via `rbxasset://textures/<cast>/<expr>.png` (zero upload friction, zero blur, way higher visual artistry than UI `Frame` shapes!). Pre-stack Decals/ImageLabels and toggle `Visible` instead of swapping `Image` mid-shot to avoid texture streaming pop.
+- **Tier B (User-Supplied Expression Grid Sheet):** Cut a user-provided expression sheet with `roblox-cutscene/scripts/cut_sheet.py`.
+- **Tier C (Rapid Prototype Fallback — `FacePlate` + `VectorFaceGui`):**
+  - Weld massless invisible `FacePlate` (`1.08 × 0.98 × 0.02`) at **`head.CFrame * CFrame.new(0, 0.02, -0.635)`** (`+0.05` studs proud of Head front — 0% Z-fighting!).
+  - `SurfaceGui.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize`, `CanvasSize = Vector2.new(1024, 1024)`, `LightInfluence = 0.22`, `Brightness = 1.0`, `ZIndexBehavior = Enum.ZIndexBehavior.Sibling`.
+- **Anime Eye & Expression Craft:** White sclera + colored iris + dark pupil core + curved upper lash arch + **dual white catchlights** + lower lid crease + sculpted brows + soft blush + expressive mouths (smile, open shock with teeth & tongue, determined clenched teeth, quiver).
+- **10 Built-In Emotions (`setFaceV5`):** `Neutral`, `Happy`, `Smug`, `Determined`, `Angry`, `Shocked`, `PanicAsym` (`o_O`), `Deadpan`, `SadCry`, `ClosedPeaceful`.
+- **Micro-Life:** Squash-stretch blink (`1.0 → 0.06 → 1.08 → 1.0` every `2.8–3.8s`), subtle eye-dart saccades (`±0.025`), lip-sync (`setMouth`), and 6 anime stickers (`SweatDrop`, `AngerVein`, `GloomLines`, `TearStream`, `SparkleStar`, `ShockPop`).
+- **Held Prop Weld Rule:** Always destroy old `WeldConstraint` before repositioning a welded prop, then create a fresh `WeldConstraint`.
 
 ### Articulated `17-Motor6D` Blocky Creatures
-- Build giant beasts from `Part` + `WedgePart` + `AnimationController` + `Animator` + `17 Motor6D` joints (`Waist`, `Neck`, `Head`, `Jaw`, `EarL/R`, `4x Hip/Knee`, `Tail1/2/3`).
-- Drive joints via damped `Lerp` around cached `baseC0` / `Transform` every frame (`idle`, `roar`, `crouchSnarl`, `clawSwipe`, `gallop`, `bow`).
+- Build giant beasts from `Part` + `WedgePart` + `AnimationController` + `Animator` + `17 Motor6D` joints; drive via damped `Lerp` around cached `baseC0`. No `Highlight` outlines.
 
 ---
 
-## 2. Cinema/Anime Lighting, Scene Depth & Multi-Layer VFX
+## 2. Zero-Z-Fight Architecture & 360° High-Detail Sets (User Laws #1 & #2)
 
-### Balanced 3-Zone Lighting (Makoto Shinkai Style)
-- **Force Maximum Studio Quality:** Set `settings().Rendering.QualityLevel = Enum.QualityLevel.Level21`.
-- **Day / Afternoon Interior (`Zone1`):**
-  - `ClockTime = 16.25`, `Brightness = 1.25`, `ExposureCompensation = -0.12`, `ShadowSoftness = 0.38`
-  - `Ambient = RGB(68, 70, 92)`, `OutdoorAmbient = RGB(76, 80, 106)` (creates warm sun vs. cool shadow contrast)
-  - One window key `PointLight` (`Brightness = 0.85, Shadows = true`) + restrained ceiling fills (`0.14–0.22`) — **never stack 6+ bright point lights**, which washes out shadows and blows out skin tones.
-- **Rainy Dusk / Night (`Zone2`):**
-  - `ClockTime = 17.60`, `Brightness = 1.05`, `ExposureCompensation = -0.10`, `Ambient = RGB(72, 88, 120)`
-  - Localized warm streetlamps (`SpotLight 0.95` + `PointLight 0.48`) create wet glistening pools on stone/marble without blinding faces.
-  - Set rain `ParticleEmitter.Orientation = Enum.ParticleOrientation.VelocityParallel` so rain streaks always fall straight down in 3D world space even when using `Rotate90HD`.
-- **Golden Hour Sunset Finale (`Zone3`):**
-  - `ClockTime = 17.80`, `Brightness = 1.35`, `ExposureCompensation = -0.10`, `Ambient = RGB(82, 68, 102)`
-  - `Atmosphere` warm peach/violet glow + `SunRays` (`Intensity = 0.09, Spread = 0.60`) + `Bloom` (`Intensity = 0.08, Size = 18, Threshold = 1.65`) + dynamic `DepthOfFieldEffect` (`FarIntensity = 0.08–0.14`, `NearIntensity = 0`).
+### Strict Non-Overlapping `Y` Elevation Stack (User Law #1)
+- **Remove or sink `Workspace.Baseplate`** to `Y = -40` (or destroy it) so it NEVER coplanar-fights any zone floor.
+- Also audit inserted Creator Store buildings and delete/sink any built-in flat ground-plane pads that share `Y = 0`!
+- Enforce **`>= +0.10–0.14` studs vertical clearance** between every stacked horizontal layer:
+  - `Y = 0.00`: Base ground / subfloor top
+  - `Y = +0.12`: Cobblestones / hardwood planks / hallway tile top
+  - `Y = +0.26`: Raised sidewalks / stage step / rugs top
+  - `Y = +0.40 + 0.008 * idx`: Floor crack shards (each sibling shard staggered vertically by `0.008 * idx` so intersecting shards NEVER Z-fight each other!).
+- **Ban Neon X-Bar Cracks:** Build impact craters with dark jagged `Slate`/`Basalt` shards + tilted rubble chunks + 1-shot non-emissive dust ring (`spawnRubbleCrater`).
 
-### 3-Layer Set Architecture & Zone Separation
-- Space independent zones `600–800+` studs apart (`FogEnd = 165–280`) and swap `SkyPresets` per zone.
-- Enclose every `9:16` camera sightline with 3 layers: **Foreground** (pillars/arches/foliage), **Midground** (stage/props/NPCs), and **Background Horizon** (skyline/walls/trees — never exposed baseplate edges).
-- **Diegetic Props (`SurfaceGui`):** For flat tabletop props (`Top` face `SurfaceGui`), rotate `-90°` around Y as needed so text reads right-side-up toward `+Z`, and use explicit `TextSize` + `ZIndex = 5` on vertical scoreboards so text stays razor-sharp.
+### 360° Background & Set Density (User Law #2)
+- Space independent zones `600–800+` studs apart (`Workspace.StreamingEnabled = false`, `FogEnd = 220–320`).
+- Seal 100% of every `9:16` camera sightline across **Foreground / Midground / Background**: multi-height European/urban skylines, lush trees/hedges filling every alley seam, `Terrain.Clouds`, exterior night/day trees visible through bedroom windows, and real interior ceiling lights/doors/posters.
 
 ---
 
-## 3. Smooth Camera, 90° HD Capture & Audio Master
+## 3. Cinema Lighting & Post-FX Presets (User Law #3 — `+238%` Deep Shadows Signal)
 
-- **Smooth Joint & Camera Damping:** Apply exponential joint `Lerp` (`1 - exp(-11 * dt)`), Cubic InOut camera moves, subtle organic breathing sway (`0.012` studs), and damped shake (`sin(t*16) * 0.55`) — never snap joints or use harsh high-frequency jitter (`sin(t*46)`).
-- **90° Rotated HD Capture (`Rotate90HD`):** On a `1920x1080` landscape display, rotating the camera `+90°` around Z with `FieldOfView = deg(2 * atan(tan(rad(fov/2)) * 9/16))` captures **`747x1328`–`800x1422`** real vertical pixels (`3.3×–3.7×` sharper than cropping `414x736`!). Restore upright via FFmpeg `transpose=2`.
-- **Studio Window Stability:** Never minimize Roblox Studio (`IsIconic == 1`) or toggle `WindowManagement | FullScreen` during `video_capture` — both can cause Windows DWM/D3D to capture solid white frames. Keep Studio unminimized (e.g. `SW_SHOWNOACTIVATE`) with `Explorer`/`Properties`/`Output` closed instead.
-- **Pop-up Subtitles:** Large bold sans-serif (`~72px` on `1080x1920`), zero dark background box, heavy black outline (`stroke = 8`) + drop shadow, lower third (`y ≈ 1365`) clear of platform UI, color-coded `1–3` word rhythmic chunks.
-- **Audio Master:** Clean ElevenLabs `eleven_v4` (`echo: false` for natural dialogue), RMS-normalized speakers, smooth speech-envelope BGM ducking (`~260ms` window, `-55%` dip), soft-limited peaks `< -0.5 dB` (`0` clipping).
+- **Single-Source Lighting Lock:** `cutscene_director_v5.luau` (`applyLightingV5`) is the SOLE owner of `Lighting`, `Atmosphere`, `ColorCorrectionEffect`, `BloomEffect`, `DepthOfFieldEffect`, and `SunRaysEffect`. Wrap any `Lighting.Technology` access in `pcall` (Studio `execute_luau` lacks `RobloxScript` capability for `Technology`).
+- **Force Quality & Shadows:** `settings().Rendering.QualityLevel = Enum.QualityLevel.Level21`, `Lighting.GlobalShadows = true`, `EnvironmentDiffuseScale = 0.45`, `EnvironmentSpecularScale = 0.65`.
+- **Pre-Shot Black-Slate Lighting Settle (User Law #6 — Zero Cut-In Lighting Pop-In):** Whenever cutting to a new zone (`800+` studs) or new lighting preset in batch filming, hold opaque `#000000` `blackFade` for **`0.70s`** while snapping lighting + Frame-0 camera so Roblox's ShadowMap, Voxel GI, Reflection Probes, and Auto-Exposure finish baking 100% BEFORE Frame 1 is revealed. `render_v5_universal.py` splits each settled non-black run 1-to-1 automatically!
+- **Play-Mode `Level21` & Light-Stack Guard (User Law #7):** Enforce `settings().Rendering.QualityLevel = Enum.QualityLevel.Level21` in **Client** (not just Edit mode!) and run `purgeStrayLights()` on imported Creator Store models; set `Bloom.Threshold >= 1.80`, `Bloom.Intensity <= 0.12` so clothes and cobblestones never blow out to white.
+- **Pill Badge CanvasSize Cap:** Roblox `TextScaled` caps font size at `100px`. Use `CanvasSize = Vector2.new(340, 144)` (`460×150` for wide headers) on 3D `SurfaceGui` pills so badge text fills ~67% height cleanly on phones!
+- **6 Calibrated V5 Presets (`applyLightingV5`):**
+  - `DaylightCinema` (`ClockTime=15.8`, `Brightness=2.1`, `Cont=0.14`, `Sat=0.10`, `DoF Far=0.38`)
+  - `BedroomNight` (`ClockTime=21.5`, `Brightness=0.45`, `Cont=0.22`, warm amber desk lamp vs cool blue window spot, `DoF Far=0.45`)
+  - `CrisisStorm` (`ClockTime=17.3`, `Brightness=1.15`, `Cont=0.24`, dense `Atmosphere`, `DoF Far=0.32`)
+  - `GoldenSunset` (`ClockTime=17.85`, `Brightness=2.4`, `Cont=0.18`, `Sat=0.18`, `SunRays Int=0.22`, `DoF Far=0.45`)
+  - `HorrorLantern` (`ClockTime=0.5`, `Brightness=0.25`, `Cont=0.30`, single shadow-casting tungsten lamp + glossy floor `Reflectance=0.12`, `DoF Far=0.48`)
+  - `ComedyBright` (`ClockTime=13.5`, `Brightness=1.85`, `Cont=0.12`, `Sat=0.14`, `DoF Far=0.30`)
+- **Rain Orientation:** Always `Enum.ParticleOrientation.VelocityParallel` so rain stays vertical under `Rotate90HD`.
+
+---
+
+## 4. Sleek UI Badges, `90° HD` Capture, Captions & Audio
+
+- **Sleek Translucent Pill Badges:** Permanently retire opaque black 3D slabs. Use `createBadge`/`popBadge`/`updateCounter` (camera-facing `512×192 FixedSize` dark-translucent rounded `SurfaceGui` pills with glowing `UIStroke` and spring scale `0.2→1.15→1.0`) OR native 2D `hud_badges` in `render_v5_universal.py`.
+- **`90° Rotated HD` Capture (`Rotate90HD`):** Rotating camera `+90°` around Z with vertical FOV conversion captures `3.3×–3.7×` sharper vertical pixels; restore via FFmpeg `transpose=2` + crop-before-scale. Keep Studio unminimized (`IsIconic == false`) during capture.
+- **Active-Word Karaoke Bounce Captions:** `Kanit-ExtraBold 96–108px`, `11–12px` black stroke + blurred drop shadow at `y = 1235–1310px`, active word highlighted in Gold `#FFD43B` (or Crimson/Cyan) with `1.14×` 4-frame pop.
+- **Audio Master (`mix_v4_audio.py`):** Clean ElevenLabs `eleven_v4` (`echo: false`), 2–3 verified Creator Store / CC0 SFX takes with `±6%` pitch jitter, `0.18s` Keep-Air, smooth sidechain ducking (`-10 to -12 dB`), `rms ≈ 0.10–0.13`, `peak ≤ 0.88`, **`0` clips**.
